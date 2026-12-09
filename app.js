@@ -72,5 +72,68 @@
   window.addEventListener('resize', draw);
   document.querySelector('.menu-toggle').addEventListener('click', () => document.querySelector('.nav nav').classList.toggle('open'));
   document.querySelectorAll('.nav nav a').forEach(link => link.addEventListener('click', () => document.querySelector('.nav nav').classList.remove('open')));
+  // A larger animated cross-section makes the wave reflection visible at a glance.
+  const waveCanvas = document.getElementById('waveCanvas');
+  const waveCtx = waveCanvas.getContext('2d');
+  const waveToggle = document.getElementById('waveToggle');
+  const waveStatus = document.getElementById('waveStatus');
+  let wavePhase = 0, wavePaused = reducedMotion;
+  if (reducedMotion) { waveToggle.innerHTML = '▶ <span>РУХАТИ</span>'; waveStatus.textContent = 'АНІМАЦІЮ ПРИЗУПИНЕНО'; }
+  function drawWave() {
+    const box = waveCanvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    if (waveCanvas.width !== Math.round(box.width * dpr) || waveCanvas.height !== Math.round(box.height * dpr)) {
+      waveCanvas.width = Math.round(box.width * dpr); waveCanvas.height = Math.round(box.height * dpr);
+    }
+    const c = waveCtx, w = box.width, h = box.height;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    const f = +focus.value, D = +diameter.value, half = D / 2, depth = D * D / (16 * f);
+    const cx = w * .51, top = 36, base = h - 43;
+    const scale = Math.min(w * .57 / D, (base - top) / Math.max(depth, .9));
+    const vy = base - depth * scale, fx = cx, fy = vy + f * scale;
+    const px = x => cx + x * scale, py = x => vy + x * x / (4 * f) * scale;
+    // Faint construction grid and parabolic symmetry axis.
+    c.strokeStyle = '#ffffff0d'; c.lineWidth = 1;
+    for (let i = 0; i < 5; i++) { const y = top + i * (base - top) / 4; c.beginPath(); c.moveTo(18, y); c.lineTo(w - 18, y); c.stroke(); }
+    c.setLineDash([3, 7]); c.strokeStyle = '#ffffff22'; c.beginPath(); c.moveTo(cx, top); c.lineTo(cx, base); c.stroke(); c.setLineDash([]);
+    // Parallel incoming wavefronts move toward the reflector.
+    const spacing = 43;
+    for (let k = 0; k < 5; k++) {
+      const yy = top + ((wavePhase * 46 + k * spacing) % (base - top - 16));
+      c.strokeStyle = '#e9f0e7'; c.globalAlpha = .13 + .52 * Math.max(0, 1 - (yy - top) / (base - top)); c.lineWidth = 1;
+      c.beginPath(); c.moveTo(cx - half * scale - 38, yy); c.lineTo(cx + half * scale + 38, yy); c.stroke();
+    }
+    c.globalAlpha = 1;
+    const n = 9;
+    for (let i = 0; i < n; i++) {
+      const x = -half + (i + .5) * D / n, ax = px(x), ay = py(x);
+      const dx = fx - ax, dy = fy - ay, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+      // Incoming ray and reflected ray, with a traveling luminous pulse.
+      c.strokeStyle = '#d9e3e1'; c.globalAlpha = .22; c.lineWidth = 1; c.beginPath(); c.moveTo(ax, top); c.lineTo(ax, ay); c.stroke();
+      c.strokeStyle = '#b5ff72'; c.globalAlpha = .46; c.beginPath(); c.moveTo(ax, ay); c.lineTo(fx, fy); c.stroke();
+      const pulseT = ((wavePhase * .48 + i / n) % 1);
+      const bx = ax + ux * len * pulseT, by = ay + uy * len * pulseT;
+      c.globalAlpha = .9; c.fillStyle = '#caff9c'; c.shadowColor = '#b5ff72'; c.shadowBlur = 11;
+      c.beginPath(); c.arc(bx, by, 2.2, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0;
+      c.globalAlpha = 1;
+    }
+    c.beginPath();
+    for (let i = 0; i <= 140; i++) { const x = -half + D * i / 140; i ? c.lineTo(px(x), py(x)) : c.moveTo(px(x), py(x)); }
+    c.strokeStyle = '#b5ff72'; c.lineWidth = 3; c.shadowColor = '#b5ff72'; c.shadowBlur = 14; c.stroke(); c.shadowBlur = 0;
+    c.fillStyle = '#e6eee8'; c.font = '9px "DM Mono", monospace'; c.fillText('ПАРАЛЕЛЬНІ ФРОНТИ', Math.max(15, cx - half * scale - 40), top - 13);
+    c.fillStyle = '#63727c'; c.font = '9px "DM Mono", monospace'; c.fillText('ПАРАБОЛІЧНИЙ РЕФЛЕКТОР', 17, base + 22);
+    c.fillStyle = '#b5ff72'; c.font = '11px "DM Mono", monospace'; c.fillText('ФОКУС F', fx + 11, fy + 4);
+    c.beginPath(); c.arc(fx, fy, 5, 0, Math.PI * 2); c.fillStyle = '#b5ff72'; c.shadowColor = '#b5ff72'; c.shadowBlur = 15; c.fill(); c.shadowBlur = 0;
+    const waveLen = (300 / (+frequency.value)).toFixed(0);
+    c.fillStyle = '#71808a'; c.font = '9px "DM Mono", monospace'; c.textAlign = 'right'; c.fillText('λ ≈ ' + waveLen + ' мм  ·  ν = ' + (+frequency.value).toFixed(1) + ' ГГц', w - 17, h - 15); c.textAlign = 'left';
+  }
+  function animateWave() { if (!wavePaused) wavePhase += .014; drawWave(); requestAnimationFrame(animateWave); }
+  waveToggle.addEventListener('click', () => {
+    wavePaused = !wavePaused;
+    waveToggle.innerHTML = wavePaused ? '▶ <span>ПУСК</span>' : 'Ⅱ <span>ПАУЗА</span>';
+    waveStatus.textContent = wavePaused ? 'АНІМАЦІЮ ПРИЗУПИНЕНО' : 'ХВИЛЯ РУХАЄТЬСЯ';
+  });
+  [focus, diameter, frequency].forEach(el => el.addEventListener('input', drawWave));
+  window.addEventListener('resize', drawWave);
+  animateWave();
   animate();
 })();
