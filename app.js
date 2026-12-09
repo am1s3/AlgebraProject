@@ -126,6 +126,66 @@
     const waveLen = (300 / (+frequency.value)).toFixed(0);
     c.fillStyle = '#71808a'; c.font = '9px "DM Mono", monospace'; c.textAlign = 'right'; c.fillText('λ ≈ ' + waveLen + ' мм  ·  ν = ' + (+frequency.value).toFixed(1) + ' ГГц', w - 17, h - 15); c.textAlign = 'left';
   }
+  const carrierCanvas = document.getElementById('carrierCanvas');
+  const carrierCtx = carrierCanvas.getContext('2d');
+  const carrierAmp = document.getElementById('carrierAmp');
+  const carrierFreq = document.getElementById('carrierFreq');
+  const carrierPhase = document.getElementById('carrierPhase');
+  const carrierToggle = document.getElementById('carrierToggle');
+  let carrierTime = 0, carrierPaused = reducedMotion;
+  if (reducedMotion) { carrierToggle.innerHTML = '▶ <span>ПУСК</span>'; document.getElementById('carrierState').textContent = 'АНІМАЦІЮ ПРИЗУПИНЕНО'; }
+  function drawCarrier() {
+    const box = carrierCanvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    if (carrierCanvas.width !== Math.round(box.width * dpr) || carrierCanvas.height !== Math.round(box.height * dpr)) {
+      carrierCanvas.width = Math.round(box.width * dpr); carrierCanvas.height = Math.round(box.height * dpr);
+    }
+    const c = carrierCtx, w = box.width, h = box.height;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    const A = +carrierAmp.value, hz = +carrierFreq.value, phi = +carrierPhase.value * Math.PI / 180;
+    const left = 47, right = w - 20, mid = h / 2, ampScale = Math.min((h * .36) / 2, 70);
+    // Oscilloscope grid and zero reference.
+    c.lineWidth = 1; c.strokeStyle = '#ffffff0d';
+    for (let i = 0; i <= 10; i++) { const x = left + i * (right - left) / 10; c.beginPath(); c.moveTo(x, 18); c.lineTo(x, h - 20); c.stroke(); }
+    for (let i = -2; i <= 2; i++) { const y = mid + i * ampScale; c.beginPath(); c.moveTo(left, y); c.lineTo(right, y); c.stroke(); }
+    c.strokeStyle = '#ffffff3b'; c.setLineDash([4, 5]); c.beginPath(); c.moveTo(left, mid); c.lineTo(right, mid); c.stroke(); c.setLineDash([]);
+    // Axis labels and amplitude markers.
+    c.fillStyle = '#75828c'; c.font = '9px "DM Mono", monospace'; c.fillText('+A', 13, mid - A * ampScale + 3); c.fillText('0', 27, mid + 3); c.fillText('−A', 13, mid + A * ampScale + 3);
+    c.fillStyle = '#596773'; c.fillText('0', left - 3, h - 5); c.fillText('0.5 с', (left + right) / 2 - 13, h - 5); c.fillText('1.0 с', right - 24, h - 5);
+    // Bright sinusoidal carrier with a moving phase and a live sample point.
+    c.beginPath();
+    const total = 1;
+    for (let i = 0; i <= 900; i++) {
+      const t = i / 900 * total;
+      const x = left + t * (right - left);
+      const y = mid - A * ampScale * Math.sin(2 * Math.PI * hz * t + phi - carrierTime);
+      i ? c.lineTo(x, y) : c.moveTo(x, y);
+    }
+    c.strokeStyle = '#b5ff72'; c.lineWidth = 2.3; c.shadowColor = '#b5ff72'; c.shadowBlur = 12; c.stroke(); c.shadowBlur = 0;
+    const sampleT = ((carrierTime / (2 * Math.PI * hz)) % total + total) % total;
+    const sx = left + sampleT * (right - left), sy = mid - A * ampScale * Math.sin(2 * Math.PI * hz * sampleT + phi - carrierTime);
+    c.beginPath(); c.arc(sx, sy, 4, 0, Math.PI * 2); c.fillStyle = '#eaffd8'; c.shadowColor = '#b5ff72'; c.shadowBlur = 13; c.fill(); c.shadowBlur = 0;
+    // Highlight the current period as a dimension line.
+    const periodWidth = (right - left) / hz;
+    if (periodWidth > 25) { c.strokeStyle = '#b5ff7270'; c.beginPath(); c.moveTo(left, 13); c.lineTo(Math.min(left + periodWidth, right), 13); c.stroke(); c.fillStyle = '#b5ff72'; c.fillText('T', left + Math.min(periodWidth, right - left) / 2 - 3, 10); }
+    document.getElementById('carrierAmpOut').textContent = A.toFixed(1);
+    document.getElementById('carrierFreqOut').textContent = hz + ' Гц';
+    document.getElementById('carrierPhaseOut').textContent = carrierPhase.value + '°';
+    document.getElementById('periodOut').innerHTML = (1 / hz).toFixed(2) + ' <small>с</small>';
+    [carrierAmp, carrierFreq, carrierPhase].forEach(el => {
+      const pct = (el.value - el.min) / (el.max - el.min) * 100;
+      el.style.background = `linear-gradient(90deg,#b5ff72 ${pct}%,#34404a ${pct}%)`;
+    });
+  }
+  function animateCarrier() { if (!carrierPaused) carrierTime += .035 * (+carrierFreq.value / 3); drawCarrier(); requestAnimationFrame(animateCarrier); }
+  [carrierAmp, carrierFreq, carrierPhase].forEach(el => el.addEventListener('input', drawCarrier));
+  carrierToggle.addEventListener('click', () => {
+    carrierPaused = !carrierPaused;
+    carrierToggle.innerHTML = carrierPaused ? '▶ <span>ПУСК</span>' : 'Ⅱ <span>ПАУЗА</span>';
+    document.getElementById('carrierState').textContent = carrierPaused ? 'АНІМАЦІЮ ПРИЗУПИНЕНО' : 'СИГНАЛ АКТИВНИЙ';
+  });
+  document.getElementById('carrierReset').addEventListener('click', () => { carrierAmp.value = 1; carrierFreq.value = 3; carrierPhase.value = 0; carrierTime = 0; drawCarrier(); });
+  window.addEventListener('resize', drawCarrier);
+  animateCarrier();
   function animateWave() { if (!wavePaused) wavePhase += .014; drawWave(); requestAnimationFrame(animateWave); }
   waveToggle.addEventListener('click', () => {
     wavePaused = !wavePaused;
