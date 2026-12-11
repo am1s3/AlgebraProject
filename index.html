@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Парабола, що ловить космос — проєкт з алгебри</title>
+<meta name="description" content="Інтерактивна презентація про те, як парабола та її фокус працюють у фізиці радіохвиль: супутникові тарілки, підсилення антен, несучі хвилі та модуляція.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b1a'/%3E%3Cpath d='M10 14 Q32 58 54 14' stroke='%234cc9f0' stroke-width='4' fill='none'/%3E%3Ccircle cx='32' cy='28' r='4' fill='%23ffb703'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"><div class="progress__bar" id="progressBar"></div></div>
+
+<header class="topbar">
+  <a class="brand" href="#slide-1" aria-label="На початок презентації">
+    <span class="brand__mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40"><path d="M6 10 Q20 36 34 10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="17" r="2.6" fill="currentColor"/><path d="M20 17 L20 4" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 3"/></svg>
+    </span>
+    <span class="brand__text">
+      <strong>Парабола</strong>
+      <span>фізика радіохвиль</span>
+    </span>
+  </a>
+  <div class="topbar__right">
+    <span class="counter"><b id="curNum">1</b><i>/</i><span id="totalNum">10</span></span>
+    <span class="hint">← → гортати</span>
+  </div>
+</header>
+
+<main id="deck" class="deck" aria-live="polite">
+
+  <!-- ================= 1. ТИТУЛ ================= -->
+  <section class="slide slide--title is-active" id="slide-1" data-title="Титул">
+    <canvas class="hero__canvas" id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="hero">
+      <p class="kicker reveal"><span></span>проєкт з алгебри · 10 клас</p>
+      <h1 class="reveal">Парабола,<br><em>що ловить космос</em></h1>
+      <p class="hero__lead reveal">
+        Як одне квадратне рівняння перетворює слабкий сигнал із супутника
+        на стабільний зв'язок. Геометрія фокуса, тарілки, підсилення антен
+        і несучі хвилі — з живими ползунками.
+      </p>
+      <div class="hero__chips reveal">
+        <span class="chip chip--cyan">y = x² / 4f</span>
+        <span class="chip chip--amber">G = η(πD/λ)²</span>
+        <span class="chip chip--violet">c = λ · f</span>
+      </div>
+      <div class="hero__actions reveal">
+        <button class="btn btn--primary" data-go="next">
+          Почати презентацію
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </button>
+        <span class="hero__foot">10 слайдів · 7 інтерактивних моделей</span>
+      </div>
+    </div>
+    <div class="hero__label" aria-hidden="true">P A R A B O L A · R A D I O</div>
+  </section>
+
+  <!-- ================= 2. ПАРАБОЛА ================= -->
+  <section class="slide" id="slide-2" data-title="Рівняння">
+    <div class="slide-inner">
+      <header class="slide-head">
+        <p class="kicker"><span></span>01 · алгебра</p>
+        <h2>Парабола — це графік, який уміє збирати</h2>
+        <p class="lead">Квадратична функція <span class="math">y = ax² + bx + c</span> описує не просто криву.
+          У неї є особлива точка — фокус, і саме вона робить параболу незамінною для антен.</p>
+      </header>
+
+      <div class="slide-body split">
+        <div class="panel canvas-panel">
+          <div class="canvas-head">
+            <span class="panel__tag">інтерактив · тягни повзунки</span>
+            <div class="legend">
+              <span><i class="dot dot--cyan"></i>парабола</span>
+              <span><i class="dot dot--amber"></i>вершина</span>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="parabolaCanvas"></canvas></div>
+
+          <div class="controls">
+            <label class="slider">
+              <span class="slider__label">a <small>— «крутизна» гілок</small></span>
+              <input type="range" id="aRange" min="-1.5" max="1.5" step="0.05" value="0.6">
+              <output id="aOut">0.60</output>
+            </label>
+            <label class="slider">
+              <span class="slider__label">h <small>— зсув по горизонталі</small></span>
+              <input type="range" id="hRange" min="-4" max="4" step="0.1" value="0">
+              <output id="hOut">0.0</output>
+            </label>
+            <label class="slider">
+              <span class="slider__label">k <small>— зсув по вертикалі</small></span>
+              <input type="range" id="kRange" min="-3" max="6" step="0.1" value="0">
+              <output id="kOut">0.0</output>
+            </label>
+          </div>
+          <div class="preset-row">
+            <button class="btn btn--ghost btn--sm" data-parab-preset="standard">Стандартна</button>
+            <button class="btn btn--ghost btn--sm" data-parab-preset="antenna">«Антенна» a = 0.25</button>
+            <button class="btn btn--ghost btn--sm" data-parab-preset="wide">Широка</button>
+            <button class="btn btn--ghost btn--sm" data-parab-preset="reset">↺ скинути</button>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="formula-card">
+            <p class="formula-card__label">Вершинна форма</p>
+            <div class="math math--lg">y = a(x − h)² + k</div>
+            <p class="formula-card__live" id="eqVertex">y = 0.6(x − 0)² + 0</p>
+          </div>
+
+          <div class="formula-card">
+            <p class="formula-card__label">Розкрита форма</p>
+            <div class="math math--lg">y = ax² + bx + c</div>
+            <p class="formula-card__live" id="eqStandard">y = 0.6x² + 0x + 0</p>
+          </div>
+
+          <div class="mini-grid">
+            <div class="mini-stat">
+              <span>Вершина V</span>
+              <b id="vertexOut">(0; 0)</b>
+            </div>
+            <div class="mini-stat">
+              <span>Дискримінант</span>
+              <b id="discOut">0</b>
+            </div>
+            <div class="mini-stat mini-stat--wide">
+              <span>Корені рівняння y = 0</span>
+              <b id="rootsOut">x = 0</b>
+            </div>
+          </div>
+
+          <p class="note">
+            <b>Ключ до антени.</b> Якщо взяти <span class="math">y = x² / 4f</span> (тобто a = 1/4f, b = c = 0),
+            то точка <span class="math">F(0; f)</span> стає <em>фокусом</em>: усі промені, що падають паралельно
+            осі, після відбиття проходять саме через неї.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. ФОКУС ================= -->
+  <section class="slide" id="slide-3" data-title="Фокус">
+    <div class="slide-inner">
+      <header class="slide-head">
+        <p class="kicker"><span></span>02 · геометрія</p>
+        <h2>Фокус, що збирає всі промені в одну точку</h2>
+        <p class="lead">Фокус <span class="math">F(0; f)</span> і директриса <span class="math">y = −f</span> — це «паспорт» параболи.
+          Кожна точка кривої однаково віддалена від них обох.</p>
+      </header>
+
+      <div class="slide-body split">
+        <div class="panel canvas-panel">
+          <div class="canvas-head">
+            <span class="panel__tag">інтерактив · відбиття променів</span>
+            <div class="legend">
+              <span><i class="dot dot--cyan"></i>парабола</span>
+              <span><i class="dot dot--pink"></i>фокус F</span>
+              <span><i class="dot dot--mint"></i>директриса</span>
+            </div>
+          </div>
+          <div class="canvas-wrap canvas-wrap--tall"><canvas id="focusCanvas"></canvas></div>
+
+          <div class="controls">
+            <label class="slider">
+              <span class="slider__label">f <small>— фокусна відстань</small></span>
+              <input type="range" id="focusFRange" min="0.8" max="3.5" step="0.05" value="1.5">
+              <output id="focusFOut">1.50</output>
+            </label>
+            <label class="slider">
+              <span class="slider__label">x₀ <small>— точка P на параболі</small></span>
+              <input type="range" id="pointXRange" min="-4.4" max="4.4" step="0.05" value="2.6">
+              <output id="pointXOut">2.60</output>
+            </label>
+          </div>
+          <div class="preset-row">
+            <button class="btn btn--sm btn--toggle is-on" id="raysToggle" aria-pressed="true">Промені: увімк.</button>
+            <button class="btn btn--sm btn--toggle is-on" id="animToggle" aria-pressed="true">Анімація: увімк.</button>
+            <button class="btn btn--ghost btn--sm" data-focus-preset="0.8">Глибока f = 0.8</button>
+            <button class="btn btn--ghost btn--sm" data-focus-preset="3">Мілка f = 3</button>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="formula-card formula-card--accent">
+            <p class="formula-card__label">Канонічне рівняння</p>
+            <div class="math math--lg">y = <span class="frac"><span class="num">x²</span><span class="den">4f</span></span>
+              <span class="math__arrow">⟺</span> x² = 4fy</div>
+            <p class="formula-card__hint">чим менше f — тим «глибша» чаша</p>
+          </div>
+
+          <div class="mini-grid">
+            <div class="mini-stat">
+              <span>F = (0; f)</span>
+              <b id="focusPointOut">(0; 1.50)</b>
+            </div>
+            <div class="mini-stat">
+              <span>Директриса</span>
+              <b id="directrixOut">y = −1.50</b>
+            </div>
+            <div class="mini-stat">
+              <span>|PF|</span>
+              <b id="distPF">4.38</b>
+            </div>
+            <div class="mini-stat">
+              <span>відстань до директриси</span>
+              <b id="distPD">4.38</b>
+            </div>
+          </div>
+
+          <div class="equal-banner">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16"/></svg>
+            <span>Обидві відстані рівні — це і є <b>означення параболи</b>.</span>
+          </div>
+
+          <p class="note">
+            <b>Рефлектор.</b> Промінь, що йде паралельно осі, після відбиття від дотичної завжди потрапляє у F.
+            Саме тому опромінювач антени ставлять у фокус — там збирається вся енергія хвилі.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. РІВНІ ШЛЯХИ ================= -->
+  <section class="slide" id="slide-4" data-title="Рівні шляхи">
+    <div class="slide-inner">
+      <header class="slide-head">
+        <p class="kicker"><span></span>03 · фізика + алгебра</p>
+        <h2>Чому парабола ідеальна: принцип рівних шляхів</h2>
+        <p class="lead">Хвиля — це коливання, і для підсилення важливо, щоб усі її частини прийшли <em>в одній фазі</em>.
+          Парабола робить довжину шляху однаковою для будь-якої точки поверхні.</p>
+      </header>
+
+      <div class="slide-body split split--wide-left">
+        <div class="panel canvas-panel">
+          <div class="canvas-head">
+            <span class="panel__tag">інтерактив · плоский фронт → фокус</span>
+            <div class="legend">
+              <span><i class="dot dot--amber"></i>фронт хвилі</span>
+              <span><i class="dot dot--pink"></i>фокус</span>
+            </div>
+          </div>
+          <div class="canvas-wrap canvas-wrap--tall"><canvas id="pathsCanvas"></canvas></div>
+
+          <div class="controls">
+            <label class="slider">
+              <span class="slider__label">Y <small>— висота фронту хвилі</small></span>
+              <input type="range" id="frontRange" min="6" max="11" step="0.1" value="9">
+              <output id="frontOut">9.0</output>
+            </label>
+            <label class="slider">
+              <span class="slider__label">f <small>— фокусна відстань</small></span>
+              <input type="range" id="pathsFRange" min="0.8" max="2.6" step="0.05" value="1.6">
+              <output id="pathsFOut">1.60</output>
+            </label>
+          </div>
+          <div class="preset-row">
+            <button class="btn btn--sm btn--toggle is-on" id="pathsAnimToggle" aria-pressed="true">Анімація: увімк.</button>
+            <button class="btn btn--ghost btn--sm" id="pathsSweepBtn">▶ Хвиля набігає</button>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="formula-card">
+            <p class="formula-card__label">Порахуймо шлях</p>
+            <div class="math math--stack">
+              <div>L = (Y − y) + |PF|</div>
+              <div class="math__sub">де y = x² / 4f, а |PF| = y + f</div>
+              <div class="math__res">L = Y − y + y + f = <b>Y + f</b></div>
+            </div>
+            <p class="formula-card__hint">x скоротилося — отже L однакове для всіх точок!</p>
+          </div>
+
+          <div class="path-list" id="pathList" aria-live="polite"></div>
+
+          <div class="equal-banner equal-banner--mint">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+            <span>Різниця ходу = 0 → хвилі додаються в фазі, сигнал стає сильнішим.</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 5. ТАРІЛКА ================= -->
+  <section class="slide" id="slide-5" data-title="Тарілка">
+    <div class="slide-inner">
+      <header class="slide-head">
+        <p class="kicker"><span></span>04 · конструкція</p>
+        <h2>Від кривої до тарілки: параболоїд обертання</h2>
+        <p class="lead">Обернемо параболу навколо осі — отримаємо чашу антени. Її форма задається
+          двома числами: діаметром <span class="math">D</span> і фокусною відстанню <span class="math">f</span>.</p>
+      </header>
+
+      <div class="slide-body split">
+        <div class="panel canvas-panel">
+          <div class="canvas-head">
+            <span class="panel__tag">інтерактив · переріз антени</span>
+            <div class="legend">
+              <span><i class="dot dot--cyan"></i>дзеркало</span>
+              <span><i class="dot dot--amber"></i>опромінювач</span>
+            </div>
+          </div>
+          <div class="canvas-wrap canvas-wrap--tall"><canvas id="dishCanvas"></canvas></div>
+
+          <div class="controls">
+            <label class="slider">
+              <span class="slider__label">D <small>— діаметр, м</small></span>
+              <input type="range" id="dishDRange" min="0.4" max="2.4" step="0.05" value="1.2">
+              <output id="dishDOut">1.20</output>
+            </label>
+            <label class="slider">
+              <span class="slider__label">f / D <small>— «глибина» чаші</small></span>
+              <input type="range" id="ratioRange" min="0.2" max="0.8" step="0.01" value="0.35">
+              <output id="ratioOut">0.35</output>
+            </label>
+          </div>
+          <div class="preset-row">
+            <button class="btn btn--ghost btn--sm" data-dish-preset="0.25">Глибока 0.25</button>
+            <button class="btn btn--ghost btn--sm" data-dish-preset="0.4">Класика 0.40</button>
+            <button class="btn btn--ghost btn--sm" data-dish-preset="0.6">Мілка 0.60</button>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="formula-card formula-card--accent">
+            <p class="formula-card__label">Глибина чаші</p>
+            <div class="math math--lg">d = <span class="frac"><span class="num">D²</span><span class="den">16f</span></span>
+              <span class="math__arrow">⟹</span> f = <span class="frac"><span class="num">D²</span><span class="den">16d</span></span></div>
+            <p class="formula-card__hint">та сама парабола: y = x² / 4f, підставлено x = D/2</p>
+          </div>
+
+          <div class="mini-grid">
+            <div class="mini-stat">
+              <span>Фокусна відстань f</span>
+              <b id="dishFOut">1.20 м</b>
+            </div>
+            <div class="mini-stat">
+              <span>Глибина d</span>
+              <b id="dishDepthOut">0.21 м</b>
+            </div>
+            <div class="mini-stat">
+              <span>Кут розкриву</span>
+              <b id="dishAngleOut">—</b>
+            </div>
+            <div class="mini-stat">
+              <span>f / D</span>
+              <b id="dishRatioOut">0.35</b>
+            </div>
+          </div>
+
+          <div class="verdict" id="dishVerdict" data-kind="ok">
+            <span class="verdict__dot"></span>
+            <div>
+              <b id="dishVerdictTitle">Класична геометрія</b>
+              <p id="dishVerdictText">Значення 0.25–0.5 — стандарт для супутникових антен: опромінювач зручно розмістити, втрати мінімальні.</p>
+            </div>
+          </div>
+
+          <p class="note">
+            <b>Чому не плоске дзеркало?</b> Плоске відбиває хвилю назад паралельно, але не збирає її.
+            Сфера фокусує лише вузький пучок. Парабола — єдина форма, що збирає <em>весь</em> плоский фронт в одну точку.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 6. ПІДСИЛЕННЯ ================= -->
+  <section class="slide" id="slide-6" data-title="Підсилення">
+    <div class="slide-inner">
+      <header class="slide-head">
+        <p class="kicker"><span></span>05 · розрахунок</p>
+        <h2>Підсилення: скільки «плюсів» дає велика тарілка</h2>
+        <p class="lead">Посунь повзунки — і побачиш, як діаметр та частота змінюють підсилення <span class="math">G</span>
+          і ширину променя <span class="math">θ</span>. Це та сама фізика, що стоїть за Starlink.</p>
+      </header>
+
+      <div class="slide-body split">
+        <div class="panel canvas-panel">
+          <div class="canvas-head">
+            <span class="panel__tag">інтерактив · діаграма спрямованості</span>
+            <div class="legend">
+              <span><i class="dot dot--cyan"></i>головний пелюсток</span>
+              <span><i class="dot dot--dim"></i>−3 дБ</span>
+            </div>
+          </div>
+          <div class="canvas-wrap canvas-wrap--square"><canvas id="gainCanvas"></canvas></div>
+
+          <div class="controls controls--three">
+            <label class="slider">
+              <span class="slider__label">D <small>— діаметр, м</small></span>
+              <input type="range" id="gainDRange" min="0.3" max="5" step="0.05" value="1.2">
+              <output id="gainDOut">1.20</output>
+            </label>
+            <label class="slider">
+              <span class="slider__label">f <small>— частота, ГГц</small></span>
+              <input type="range" id="gainFreqRange" min="1" max="40" step="0.5" value="12">
+              <output id="gainFreqOut">12</output>
+            </label>
+            <label class="slider">
+              <span class="slider__label">η <small>— ККД</small></span>
+              <input type="range" id="gainEffRange" min="0.3" max="0.85" step="0.01" value="0.65">
+              <output id="gainEffOut">0.65</output>
+            </label>
+          </div>
+          <div class="preset-row">
+            <button class="btn btn--ghost btn--sm" data-gain-preset="starlink">Starlink · 0.6 м · 12 ГГц</button>
+            <button class="btn btn--ghost btn--sm" data-gain-preset="vsat">VSAT · 1.2 м · 14 ГГц</button>
+            <button class="btn btn--ghost btn--sm" data-gain-preset="deep">Телескоп · 5 м · 5 ГГц</button>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="formula-card formula-card--accent">
+            <p class="formula-card__label">Коефіцієнт підсилення</p>
+            <div class="math math--lg">G = η · ( <span class="frac"><span class="num">πD</span><span class="den">λ</span></span> )²</div>
+            <div class="math math--sm">G<sub>дБ</sub> = 10 · lg G</div>
+          </div>
+
+          <div class="big-readout">
+            <div>
+              <span>Підсилення</span>
+              <strong id="gainOut">36.5</strong>
+            </div>
+            <span class="big-readout__unit">дБі</span>
+          </div>
+
+          <div class="mini-grid">
+            <div class="mini-stat">
+              <span>Довжина хвилі λ</span>
+              <b id="lambdaOut">2.5 см</b>
+            </div>
+            <div class="mini-stat">
+              <span>Ширина променя θ</span>
+              <b id="beamOut">1.5°</b>
+            </div>
+            <div class="mini-stat mini-stat--wide">
+              <span>Пляма на геостаціонарній орбіті (36 000 км)</span>
+              <b id="spotOut">≈ 470 км</b>
+            </div>
+          </div>
+
+          <p class="note">
+            <b>Правило.</b> Щоб подвоїти підсилення у дБ, треба збільшити площу антени вчетверо.
+            Але вужчий промінь вимагає точнішого наведення: <span class="math">θ ≈ 70° · λ/D</span>.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. НЕСУЧА ХВИЛЯ ================= -->
+  <section class="slide" id="slide-7" data-title="Несуча хвиля">
+    <div class="slide-inner">
+      <header class="slide-head">
+        <p class="kicker"><span></span>06 · сигнал</p>
+        <h2>Несуча хвиля: що саме везе тарілка</h2>
+        <p class="lead">Тарілка фокусує <em>несучу</em> — синусоїду високої частоти. Інформація «сідає» на неї
+          через модуляцію: амплітудну (АМ) або частотну (ЧМ).</p>
+      </header>
+
+      <div class="slide-body">
+        <div class="panel canvas-panel canvas-panel--wide">
+          <div class="canvas-head">
+            <span class="panel__tag">інтерактив · осцилограма</span>
+            <div class="mode-switch" role="group" aria-label="Тип модуляції">
+              <button class="btn btn--mode is-on" data-mode="am" aria-pressed="true">АМ</button>
+              <button class="btn btn--mode" data-mode="fm" aria-pressed="false">ЧМ</button>
+            </div>
+          </div>
+          <div class="canvas-wrap canvas-wrap--wave"><canvas id="waveCanvas"></canvas></div>
+
+          <div class="controls controls--four">
+            <label class="slider">
+              <span class="slider__label">A <small>— амплітуда</small></span>
+              <input type="range" id="ampRange" min="0.2" max="1" step="0.02" value="0.8">
+              <output id="ampOut">0.80</output>
+            </label>
+            <label class="slider">
+              <span class="slider__label">f<sub>н</sub> <small>— несуча</small></span>
+              <input type="range" id="carrierRange" min="4" max="24" step="1" value="12">
+              <output id="carrierOut">12</output>
+            </label>
+            <label class="slider">
+              <span class="slider__label">f<sub>м</sub> <small>— модулююча</small></span>
+              <input type="range" id="modRange" min="0.5" max="4" step="0.1" value="1.2">
+              <output id="modOut">1.2</output>
+            </label>
+            <label class="slider">
+              <span class="slider__label" id="depthLabel">m <small>— глибина АМ</small></span>
+              <input type="range" id="depthRange" min="0" max="1.2" step="0.02" value="0.6">
+              <output id="depthOut">0.60</output>
+            </label>
+          </div>
+          <div class="wave-readout">
+            <span class="chip chip--cyan" id="waveFormula">s(t) = A(1 + m·sin 2πf<sub>м</sub>t) · sin 2πf<sub>н</sub>t</span>
+            <span class="wave-warn" id="waveWarn" hidden>⚠ перемодуляція: m &gt; 1</span>
+          </div>
+        </div>
+
+        <div class="three-cards">
+          <article class="info-card">
+            <span class="info-card__icon">λ</span>
+            <h3>Довжина хвилі</h3>
+            <p><span class="math">c = λ·f</span>, тому вища частота — коротша хвиля. Для 12 ГГц: λ ≈ 2.5 см.</p>
+          </article>
+          <article class="info-card">
+            <span class="info-card__icon">⊕</span>
+            <h3>Фаза на розкриві</h3>
+            <p>Парабола вирівнює фазу: хвиля від фокуса доходить до країв тарілки одночасно, утворюючи плоский фронт.</p>
+          </article>
+          <article class="info-card">
+            <span class="info-card__icon">Δ</span>
+            <h3>Смуга частот</h3>
+            <p>Ширина каналу Δf визначає швидкість даних: <span class="math">R ≈ Δf · log₂M</span>. Тарілка має «вмістити» всю смугу.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 8. ПРИКЛАДИ ================= -->
+  <section class="slide" id="slide-8" data-title="Приклади">
+    <div class="slide-inner">
+      <header class="slide-head">
+        <p class="kicker"><span></span>07 · навколо нас</p>
+        <h2>Парабола працює щодня</h2>
+        <p class="lead">Натисни на картку, щоб побачити числа й фізику за нею.</p>
+      </header>
+
+      <div class="examples" id="examples">
+        <button class="example" data-example="0">
+          <span class="example__top"><span class="example__num">01</span><span class="example__tag">LEO · Ku</span></span>
+          <span class="example__title">Starlink</span>
+          <span class="example__sub">Фазована решітка + параболічні термінали</span>
+          <span class="example__more">Тарілка 0.6 м на 12 ГГц дає ≈ 34 дБі. Супутник на висоті 550 км «бачить» пляму близько 100 км.</span>
+        </button>
+        <button class="example" data-example="1">
+          <span class="example__top"><span class="example__num">02</span><span class="example__tag">радіоастрономія</span></span>
+          <span class="example__title">Телескоп FAST</span>
+          <span class="example__sub">500-метрова чаша в Китаї</span>
+          <span class="example__more">Гігантський сферичний рефлектор, але рухомий опромінювач формує ділянку параболоїда діаметром 300 м.</span>
+        </button>
+        <button class="example" data-example="2">
+          <span class="example__top"><span class="example__num">03</span><span class="example__tag">радіолокація</span></span>
+          <span class="example__title">РЛС і радари</span>
+          <span class="example__sub">Вузький промінь = точність</span>
+          <span class="example__more">Промінь 1° на відстані 100 км — це пляма 1.7 км. Саме тому антени радарів такі великі.</span>
+        </button>
+        <button class="example" data-example="3">
+          <span class="example__top"><span class="example__num">04</span><span class="example__tag">GEO · C/Ku</span></span>
+          <span class="example__title">Супутникове ТБ</span>
+          <span class="example__sub">«Тарілка» на балконі</span>
+          <span class="example__more">Супутник на 36 000 км передає кілька кВт; на Землю приходить близько 10⁻¹⁴ Вт. Парабола збирає це в опромінювач.</span>
+        </button>
+        <button class="example" data-example="4">
+          <span class="example__top"><span class="example__num">05</span><span class="example__tag">мікрохвилі</span></span>
+          <span class="example__title">Радіорелейні лінії</span>
+          <span class="example__sub">Зв'язок між вежами</span>
+          <span class="example__more">Параболічні антени 1–3 м на щоглах тримають вузький канал на десятки кілометрів без кабелю.</span>
+        </button>
+        <button class="example" data-example="5">
+          <span class="example__top"><span class="example__num">06</span><span class="example__tag">наука</span></span>
+          <span class="example__title">Сонячні концентратори</span>
+          <span class="example__sub">Та сама геометрія, інша хвиля</span>
+          <span class="example__more">Параболічні дзеркала збирають сонячне світло (λ ≈ 500 нм) у фокус — там температура понад 1000 °C.</span>
+        </button>
+      </div>
+
+      <div class="fact-bar">
+        <span class="fact-bar__label">Факт</span>
+        <p id="factText">Перші параболічні антени з'явилися у 1930-х: радіоінженери помітили, що форма чаші повторює шкільну параболу y = x².</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 9. ТЕСТ ================= -->
+  <section class="slide" id="slide-9" data-title="Тест">
+    <div class="slide-inner">
+      <header class="slide-head">
+        <p class="kicker"><span></span>08 · перевір себе</p>
+        <h2>Три питання — і ти знаєш тему</h2>
+        <p class="lead">Обирай варіант: правильна відповідь підсвітиться зеленим, помилка — підказкою.</p>
+      </header>
+
+      <div class="quiz-layout">
+        <div class="quiz" id="quizList" aria-live="polite"></div>
+        <aside class="quiz-side">
+          <div class="score-card">
+            <span class="score-card__label">Результат</span>
+            <div class="score-card__value"><b id="quizScore">0</b><span>/ 3</span></div>
+            <p id="quizVerdict">Спробуй відповісти на всі питання.</p>
+            <button class="btn btn--ghost btn--sm" id="quizReset">↺ пройти ще раз</button>
+          </div>
+          <div class="formula-card formula-card--soft">
+            <p class="formula-card__label">Шпаргалка</p>
+            <ul class="cheat">
+              <li><span class="math">y = x²/4f</span> — парабола з фокусом <span class="math">(0; f)</span></li>
+              <li><span class="math">d = D²/16f</span> — глибина тарілки</li>
+              <li><span class="math">G = η(πD/λ)²</span> — підсилення</li>
+              <li><span class="math">θ ≈ 70°·λ/D</span> — ширина променя</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 10. ВИСНОВКИ ================= -->
+  <section class="slide slide--final" id="slide-10" data-title="Висновки">
+    <div class="slide-inner">
+      <header class="slide-head">
+        <p class="kicker"><span></span>09 · підсумок</p>
+        <h2>Одна формула — ціла індустрія зв'язку</h2>
+      </header>
+
+      <div class="conclusion-grid">
+        <div class="conclusion">
+          <span class="conclusion__num">1</span>
+          <h3>Фокус — це означення</h3>
+          <p>Парабола — множина точок, рівновіддалених від фокуса й директриси. Тому всі паралельні промені збираються в F.</p>
+        </div>
+        <div class="conclusion">
+          <span class="conclusion__num">2</span>
+          <h3>Рівні шляхи — це фаза</h3>
+          <p>Різниця ходу <span class="math">L = Y + f</span> не залежить від x. Хвилі приходять у фазі й додаються — сигнал підсилюється.</p>
+        </div>
+        <div class="conclusion">
+          <span class="conclusion__num">3</span>
+          <h3>Геометрія = децибели</h3>
+          <p><span class="math">G = η(πD/λ)²</span>: діаметр і частота визначають підсилення та ширину променя. Це і є «магія» тарілки.</p>
+        </div>
+      </div>
+
+      <div class="final-actions">
+        <button class="btn btn--primary" data-go="first">
+          ↺ На початок
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </button>
+        <div class="final-formula">
+          <span class="math">y = </span>
+          <span class="frac"><span class="num">x²</span><span class="den">4f</span></span>
+          <span class="final-formula__note">— і весь космос у фокусі</span>
+        </div>
+      </div>
+
+      <footer class="final-footer">
+        <div>
+          <b>Джерела</b>
+          <p>І. М. Гельфгат та ін., «Фізика. 11 клас»; ДСТУ/ITU-R S.580 (діаграми антен);
+            NASA «Parabolic Antenna Handbook»; HyperPhysics: Parabolic Reflector.</p>
+        </div>
+        <div class="final-footer__credits">
+          <span>Проєкт з алгебри · 10 клас</span>
+          <span>HTML · CSS · Canvas · без бібліотек</span>
+        </div>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<nav class="nav" aria-label="Навігація слайдами">
+  <button class="nav__btn" id="prevBtn" aria-label="Попередній слайд">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>
+  </button>
+  <div class="dots" id="dots" role="tablist" aria-label="Слайди"></div>
+  <button class="nav__btn nav__btn--accent" id="nextBtn" aria-label="Наступний слайд">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+  </button>
+</nav>
+
+<script src="js/demos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
